@@ -1,8 +1,8 @@
 === {eac}Doojigger Readme Extension for WordPress ===
 Plugin URI:         https://eacdoojigger.earthasylum.com/eacreadme/
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)
-Stable tag:         1.1.0
-Last Updated:       08-Sep-2022
+Stable tag:         1.1.1
+Last Updated:       25-Sep-2022
 Requires at least:  5.5.0
 Tested up to:       6.0
 Requires PHP:       7.2
@@ -167,6 +167,12 @@ You should receive a copy of the GNU General Public License along with this prog
 
 == Changelog ==
 
+= Version 1.1.1 – September 25, 2022 =
+
++	Fixed potential PHP notice on load (plugin_action_links_).
++   Added upgrade notice trait for plugins page.
++	Added tagify option: getTags(true) when processing tags to convert to array [slug=>tag]
+
 = Version 1.1.0 – September 7, 2022 =
 
 +	Added ability to get the full file contents as a code block (Code File).
@@ -174,7 +180,7 @@ You should receive a copy of the GNU General Public License along with this prog
 
 = Version 1.0.7 – August 28, 2022 =
 
-+	Updated to / Requires {eac}Doojigger 1.2.0
++	Updated to / Requires {eac}Doojigger 1.2
 +	Added 'Settings', 'Docs' and 'Support' links on plugins page.
 +   Fixed admin display error (section not found).
 
@@ -211,4 +217,6 @@ You should receive a copy of the GNU General Public License along with this prog
 
 == Upgrade Notice ==
 
-Requires {eac}Doojigger version 1.2 +
+= 1.1.1 =
+
+Requires {eac}Doojigger version 1.2+

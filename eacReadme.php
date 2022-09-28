@@ -19,7 +19,7 @@ namespace EarthAsylumConsulting;
  * @wordpress-plugin
  * Plugin Name:			{eac}Readme
  * Description:			{eac}Readme loads and translates a WordPress readme.txt file providing shortcodes to access header lines, section blocks, or the entire document.
- * Version:				1.1.0
+ * Version:				1.1.1
  * Requires at least:	5.5.0
  * Tested up to:		6.0
  * Requires PHP:		7.2
@@ -56,13 +56,13 @@ class eacReadme
 		 */
 		if (is_admin() && class_exists('\EarthAsylumConsulting\eacDoojigger'))
 		{
-			add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ),function($pluginLinks, $pluginFile, $pluginData)
-				{
+			add_filter( (is_network_admin() ? 'network_admin_' : '').'plugin_action_links_' . plugin_basename( __FILE__ ),
+				function($pluginLinks, $pluginFile, $pluginData) {
 					return array_merge(
 						[
-							eacDoojigger::getSettingsLink($pluginData['Name'],'general'),
-							eacDoojigger::getDocumentationLink($pluginData['Name'],$pluginData['slug']),
-							eacDoojigger::getSupportLink($pluginData['Name'],$pluginData['slug']),
+							'settings'		=> eacDoojigger::getSettingsLink($pluginData,'general'),
+							'documentation'	=> eacDoojigger::getDocumentationLink($pluginData),
+							'support'		=> eacDoojigger::getSupportLink($pluginData),
 						],
 						$pluginLinks
 					);

@@ -535,6 +535,34 @@ if (! class_exists('eacParseReadme',false))
 
 
 		/*
+		 * Get pre-defined segment - tags header
+		 *
+		 * @param bool 		$tagify return tags array [tag-slug=>tag]
+		 * @return array|string	requested segment or empty string
+		 */
+		public static function getTags(bool $tagify = false)
+		{
+			if (! $tags = self::getHeader("tags") )
+			{
+				return ($tagify) ? [] : '';
+			}
+
+			if (! $tagify) return $tags;
+
+			$tags = explode(',',$tags);
+			$tagArray = [];
+
+			foreach ($tags as $tag)
+			{
+				$slug = str_replace([' ','_','.'],'-',strtolower(trim($tag)));
+				$slug = preg_replace('/[^a-z0-9_\-]/','',$slug);
+				$tagArray[$slug] = $tag;
+			}
+			return $tagArray;
+		}
+
+
+		/*
 		 * Get pre-defined segment - contributors header
 		 *
 		 * Option to get WP plugin_info array of contributors

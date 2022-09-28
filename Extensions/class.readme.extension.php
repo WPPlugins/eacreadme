@@ -23,9 +23,14 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 	class readme_extension extends \EarthAsylumConsulting\abstract_extension
 	{
 		/**
+		 * @trait methods for plugin upgrade notice
+		 */
+		use \EarthAsylumConsulting\Traits\plugin_update_notice;
+
+		/**
 		 * @var string extension version
 		 */
-		const VERSION	= '22.0902.1';
+		const VERSION	= '22.0913.1';
 
 
 		/**
@@ -36,6 +41,9 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		 */
 		public function __construct($plugin)
 		{
+			// set update_plugin_file to enable upgrade notice on the WordPress plugins screen
+			$this->update_plugin_file = dirname(__DIR__).'/eacReadme.php';
+
 			parent::__construct($plugin, self::DEFAULT_DISABLED | self::ALLOW_ADMIN);
 
 			$this->registerExtension( $this->className );
