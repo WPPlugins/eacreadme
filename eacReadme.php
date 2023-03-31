@@ -19,9 +19,9 @@ namespace EarthAsylumConsulting;
  * @wordpress-plugin
  * Plugin Name:			{eac}Readme
  * Description:			{eac}Readme loads and translates a WordPress readme.txt file providing shortcodes to access header lines, section blocks, or the entire document.
- * Version:				1.1.1
+ * Version:				1.2.0
  * Requires at least:	5.5.0
- * Tested up to:		6.0
+ * Tested up to:		6.2
  * Requires PHP:		7.2
  * Plugin URI:			https://eacdoojigger.earthasylum.com/eacreadme/
  * Author:				EarthAsylum Consulting
@@ -47,28 +47,34 @@ class eacReadme
 		 */
 		add_filter( 'eacDoojigger_load_extensions', function($extensionDirectories)
 			{
+				/*
+    			 * Enable update notice (self hosted or wp hosted)
+    			 */
+				eacDoojigger::loadPluginUpdater(__FILE__,'wp');
+
+				/*
+    			 * Add links on plugins page
+    			 */
+				add_filter( (is_network_admin() ? 'network_admin_' : '').'plugin_action_links_' . plugin_basename( __FILE__ ),
+					function($pluginLinks, $pluginFile, $pluginData) {
+						return array_merge(
+							[
+								'settings'		=> eacDoojigger::getSettingsLink($pluginData,'general'),
+								'documentation'	=> eacDoojigger::getDocumentationLink($pluginData),
+								'support'		=> eacDoojigger::getSupportLink($pluginData),
+							],
+							$pluginLinks
+						);
+					},20,3
+				);
+
+				/*
+    			 * Add our extension to load
+    			 */
 				$extensionDirectories[ plugin_basename( __FILE__ ) ] = [plugin_dir_path( __FILE__ ).'/Extensions'];
 				return $extensionDirectories;
 			}
 		);
-		/*
-		 * on plugin_action_links_ filter, add 'Settings' link
-		 */
-		if (is_admin() && class_exists('\EarthAsylumConsulting\eacDoojigger'))
-		{
-			add_filter( (is_network_admin() ? 'network_admin_' : '').'plugin_action_links_' . plugin_basename( __FILE__ ),
-				function($pluginLinks, $pluginFile, $pluginData) {
-					return array_merge(
-						[
-							'settings'		=> eacDoojigger::getSettingsLink($pluginData,'general'),
-							'documentation'	=> eacDoojigger::getDocumentationLink($pluginData),
-							'support'		=> eacDoojigger::getSupportLink($pluginData),
-						],
-						$pluginLinks
-					);
-				},20,3
-			);
-		}
 	}
 }
 new \EarthAsylumConsulting\eacReadme();

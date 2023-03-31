@@ -17,7 +17,6 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 	 * @see 		http://parsedown.org/
 	 * @uses 		Prism 1.27, Copyright (c) 2012 Lea Verou
 	 * @see			https://prismjs.com/
-
 	 */
 
 	class readme_extension extends \EarthAsylumConsulting\abstract_extension
@@ -30,7 +29,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		/**
 		 * @var string extension version
 		 */
-		const VERSION	= '22.0913.1';
+		const VERSION	= '22.1116.1';
 
 
 		/**
@@ -41,13 +40,91 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		 */
 		public function __construct($plugin)
 		{
-			// set update_plugin_file to enable upgrade notice on the WordPress plugins screen
-			$this->update_plugin_file = dirname(__DIR__).'/eacReadme.php';
-
 			parent::__construct($plugin, self::DEFAULT_DISABLED | self::ALLOW_ADMIN);
 
-			$this->registerExtension( $this->className );
-			// additional options are registered with addShortcodes() (see additionalOptions()) so we can use those Shortcodes in the options
+			if ($this->is_admin())
+			{
+				$this->registerExtension( '{eac}Readme_Extension' );
+				// Register plugin options when needed
+				$this->add_action( "options_settings_page", array($this, 'admin_options_settings') );
+				// Add contextual help
+				$this->add_action( 'options_settings_help', array($this, 'admin_options_help') );
+			}
+		}
+
+
+		/**
+		 * register options on options_settings_page
+		 *
+		 * @access public
+		 * @return void
+		 */
+		public function admin_options_settings(): void
+		{
+			$cssFiles = [];
+			foreach(@glob(__DIR__."/vendor/prism/prism_*.css") as $css)
+			{
+				$cssFiles[] = ucwords( str_replace(['prism_','_'],['',' '],basename($css,'.css')) );
+			}
+
+			$this->registerExtensionOptions( '{eac}Readme_Extension',
+				[
+					'readme_code_language'	=> array(
+								'type'		=> 	'radio',
+								'label'		=> 	'<span class="dashicons dashicons-editor-code"></span> Code Language',
+								'options'	=>	[ 'disabled', 'PHP', 'JS', 'CSS', 'HTML', ['C-Like'=>'clike'], 'none'],
+								'default'	=> 	'disabled',
+								'info'		=> 	'Enable Prism code highlighting (for &lt;code&gt; blocks) by selecting the default coding language.'.
+												"<br><small>Language can be overriden with the 'lang=x' tag in the shortcode.</small>"
+							),
+					'readme_code_style'		=> array(
+								'type'		=> 	'select',
+								'label'		=> 	'<span class="dashicons dashicons-editor-code"></span>Code Highlighting',
+								'options'	=>	$cssFiles,
+								'default'	=> 	'Default',
+								'info'		=> 	'Select the style to use with Prism code highlighting.',
+							),
+				]
+			);
+
+			// when our submit buttons post
+			$this->add_filter( 'options_form_post_readme_code_language',	array($this, 'reload_for_style'), 10, 4 );
+			$this->add_filter( 'options_form_post_readme_code_style',		array($this, 'reload_for_style'), 10, 4 );
+		}
+
+
+		/**
+		 * Add help tab on admin page
+		 *
+		 * @return	void
+		 */
+ 		public function admin_options_help()
+		{
+			if (!$this->plugin->isSettingsPage('General')) return;
+
+			if ($this->isEnabled())
+			{
+				$content = 	do_shortcode("[eacReadme plugin='eacreadme/readme.txt']Short Description[/eacReadme]") .
+							"<details><summary>Shortcode Usage</summary><blockquote>".
+								do_shortcode("[eacReadme]Description/Shortcode Usage[/eacReadme]")."</blockquote></details>" .
+							"<details><summary>Shortcode Examples</summary><blockquote>".
+								do_shortcode("[eacReadme]Description/Shortcode Examples[/eacReadme]")."</blockquote></details>" .
+							"<details><summary>Other Options</summary><blockquote>".
+								do_shortcode("[eacReadme]Description/Other Options[/eacReadme]")."</blockquote></details>";
+			}
+			else
+			{
+				$content = 	"{eac}Readme loads and translates a WordPress markdown 'readme.txt' file providing shortcodes to access header lines and section blocks. " .
+							"Enable the extension for shortcode exampled and instructions. ";
+			}
+
+			$this->addPluginHelpTab('{eac}ReadMe',$content,['{eac}Readme Extension','open']);
+
+			$this->addPluginSidebarLink(
+				"<span class='dashicons dashicons-shortcode'></span>{eac}ReadMe",
+				"https://eacdoojigger.earthasylum.com/eacreadme/",
+				"{eac}ReadMe Extension Plugin"
+			);
 		}
 
 
@@ -75,7 +152,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 			{
 				\add_action( \is_admin() ? 'admin_enqueue_scripts' : 'wp_enqueue_scripts', function()
 				{
-					$url_prefix = '/'.str_replace(ABSPATH,'',dirname(__FILE__));
+					$url_prefix = plugins_url('/vendor',__FILE__);
 					$cssFile 	= strtolower(str_replace(' ','_',$this->get_option('readme_code_style','default')));
 			        // Register prism.css file
 			        wp_register_style('prismCSS', $url_prefix . "/prism/prism_{$cssFile}.css");
@@ -106,8 +183,6 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 
 			\add_shortcode( 'eacReadme', function( $atts = null, $sections = null, $tag = '' )
 				{
-					require_once 'class.readme_parser.php';
-
 					$a = shortcode_atts( [
 						'file' 			=> '',		// relative to WP document root
 						'content' 		=> '',		// relative to WP_CONTENT_DIR
@@ -117,6 +192,14 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 						'translate' 	=> null,	// translate section names
 						'lang' 			=> $this->get_option('readme_code_language'),
 					], $atts, $tag );
+
+					$cacheKey = $sections.':'.serialize($a);
+					if ( $cache = wp_cache_get($cacheKey,$this->className) )
+					{
+						return $cache;
+					}
+
+					require_once 'class.eacReadme.parser.php';
 
 					if ($a['file'])
 					{
@@ -165,67 +248,19 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 								$result .=  \eacParseReadme::{$section}() ?: "<em>{$section} not found</em>";
 							}
 						}
-						return $this->apply_filters('eacReadme',$result);
+
+						/**
+						 * filter {classname}_eacReadme
+						 * @param	string	$result parsed readme content
+						 * @return	string	updated readme content
+						 */
+						$result = $this->apply_filters('eacReadme',$result);
+
+						wp_cache_set($cacheKey,$result,$this->className);
+						return $result;
 					}
 				}
 			);
-
-			// doing this here so we can use our shortcodes
-			if ($this->plugin->isSettingsPage())
-			{
-				$this->additionalOptions();
-			}
-		}
-
-
-		/**
-		 * Add additional options
-		 *
-		 * @return	void
-		 */
-		private function additionalOptions(): void
-		{
-			$cssFiles = [];
-			foreach(@glob(__DIR__."/prism/prism_*.css") as $css)
-			{
-				$cssFiles[] = ucwords( str_replace(['prism_','_'],['',' '],basename($css,'.css')) );
-			}
-
-			$this->registerExtensionOptions( $this->className,
-				[
-					'_readme1'				=> array(
-								'type'		=> 	'display',
-								'label'		=> 	'<span class="dashicons dashicons-info-outline"></span>',
-								'default'	=> 	do_shortcode("[eacReadme plugin='eacreadme/readme.txt']Short Description[/eacReadme]"),
-							),
-					'readme_code_language'	=> array(
-								'type'		=> 	'radio',
-								'label'		=> 	'<span class="dashicons dashicons-editor-code"></span>',
-								'options'	=>	[ 'disabled', 'PHP', 'JS', 'CSS', 'HTML', ['C-Like'=>'clike'], 'none'],
-								'default'	=> 	'disabled',
-								'title'		=> 	'Enable Prism code highlighting (for &lt;code&gt; blocks) by selecting the default coding language.',
-								'info'		=>	"Language can be overriden with the 'lang=x' tag in the shortcode."
-							),
-					'readme_code_style'		=> array(
-								'type'		=> 	'select',
-								'label'		=> 	'<span class="dashicons dashicons-editor-code"></span>',
-								'options'	=>	$cssFiles,
-								'default'	=> 	'Default',
-								'title'		=> 	'Select the style to use with Prism code highlighting.',
-							),
-					'_readme2'				=> array(
-								'type'		=> 	'display',
-								'label'		=> 	'<span class="dashicons dashicons-info-outline"></span>',
-								'default'	=> 	"<details><summary>Shortcode Usage</summary>".do_shortcode("[eacReadme]Description/Shortcode Usage[/eacReadme]")."</details>".
-												"<details><summary>Shortcode Examples</summary>".do_shortcode("[eacReadme]Description/Shortcode Examples[/eacReadme]")."</details>".
-												"<details><summary>Other Options</summary>".do_shortcode("[eacReadme]Description/Other Options[/eacReadme]")."</details>",
-							),
-				]
-			);
-
-			// when our submit buttons post
-			$this->add_filter( 'options_form_post_readme_code_language',	array($this, 'reload_for_style'), 10, 4 );
-			$this->add_filter( 'options_form_post_readme_code_style',		array($this, 'reload_for_style'), 10, 4 );
 		}
 
 
@@ -242,9 +277,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		{
 			if ($value != $priorValue)
 			{
-				echo "<script>window.location.reload()</script>";
-				$this->update_option($fieldName, $value);
-				die();
+				$this->plugin->page_reload();
 			}
 			return $value;
 		}

@@ -1,16 +1,16 @@
 === {eac}Doojigger Readme Extension for WordPress ===
 Plugin URI:         https://eacdoojigger.earthasylum.com/eacreadme/
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)
-Stable tag:         1.1.1
-Last Updated:       25-Sep-2022
+Stable tag:         1.2.0
+Last Updated:       16-Nov-2022
 Requires at least:  5.5.0
-Tested up to:       6.0
+Tested up to:       6.2
 Requires PHP:       7.2
-Requires EAC:       1.2.0
+Requires EAC:       2.0
 Contributors:       kevinburkholder
 License:            GPLv3 or later
 License URI:        https://www.gnu.org/licenses/gpl.html
-Tags:               readme, parser, markdown, parsedown, post from readme, code highlighting, readme.txt, shortcode, {eac}Doojigger
+Tags:               readme, parser, markdown, parsedown, {eac}Doojigger, post from readme, code highlighting, readme.txt, shortcode
 WordPress URI:		https://wordpress.org/plugins/eacreadme
 
 {eac}Readme loads and translates a WordPress markdown 'readme.txt' file providing shortcodes to access header lines and section blocks.
@@ -167,6 +167,17 @@ You should receive a copy of the GNU General Public License along with this prog
 
 == Changelog ==
 
+= Version 1.2.0 – November 16, 2022 =
+
++	Updated to / Requires {eac}Doojigger 2.0.
++	Uses 'options_settings_page' action to register options.
++	Added contextual help using 'options_settings_help' action.
++	Renamed extension file(s) and vendor directory.
++	Changed tab name in registerExtension (must be -re-enabled in admin).
++	Moved plugin_action_links hook to eacDoojigger_load_extensions filter.
++	Added use of WP_Object_Cache.
++	Fixed problem with admin page reload when changing style.
+
 = Version 1.1.1 – September 25, 2022 =
 
 +	Fixed potential PHP notice on load (plugin_action_links_).
@@ -217,6 +228,6 @@ You should receive a copy of the GNU General Public License along with this prog
 
 == Upgrade Notice ==
 
-= 1.1.1 =
+= 1.2.0 =
 
-Requires {eac}Doojigger version 1.2+
+Requires {eac}Doojigger version 2.0+

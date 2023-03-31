@@ -16,7 +16,7 @@
 
 if (! class_exists('Parsedown',false))
 {
-	require 'parsedown-1.7.4/Parsedown.php';
+	require 'vendor/parsedown-1.7.4/Parsedown.php';
 }
 
 /*
