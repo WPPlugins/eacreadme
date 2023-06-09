@@ -9,7 +9,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 	 * @category	WordPress Plugin
 	 * @package 	{eac}Readme\{eac}Doojigger Extensions
 	 * @author		Kevin Burkholder <KBurkholder@EarthAsylum.com>
-	 * @copyright	Copyright (c) 2022 EarthAsylum Consulting <www.EarthAsylum.com>
+	 * @copyright	Copyright (c) 2023 EarthAsylum Consulting <www.EarthAsylum.com>
 	 * @version		1.x
 	 * @link		https://eacDoojigger.earthasylum.com/
 	 * @see 		https://eacDoojigger.earthasylum.com/phpdoc/
@@ -22,14 +22,9 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 	class readme_extension extends \EarthAsylumConsulting\abstract_extension
 	{
 		/**
-		 * @trait methods for plugin upgrade notice
-		 */
-		use \EarthAsylumConsulting\Traits\plugin_update_notice;
-
-		/**
 		 * @var string extension version
 		 */
-		const VERSION	= '22.1116.1';
+		const VERSION	= '23.0606.1';
 
 
 		/**
@@ -44,7 +39,8 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 
 			if ($this->is_admin())
 			{
-				$this->registerExtension( '{eac}Readme_Extension' );
+				$this->plugin->rename_option('eacreadme_extension_enabled','readme_extension_enabled');
+				$this->registerExtension( $this->className );
 				// Register plugin options when needed
 				$this->add_action( "options_settings_page", array($this, 'admin_options_settings') );
 				// Add contextual help
@@ -67,7 +63,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 				$cssFiles[] = ucwords( str_replace(['prism_','_'],['',' '],basename($css,'.css')) );
 			}
 
-			$this->registerExtensionOptions( '{eac}Readme_Extension',
+			$this->registerExtensionOptions( $this->className,
 				[
 					'readme_code_language'	=> array(
 								'type'		=> 	'radio',
@@ -118,12 +114,12 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 							"Enable the extension for shortcode exampled and instructions. ";
 			}
 
-			$this->addPluginHelpTab('{eac}ReadMe',$content,['{eac}Readme Extension','open']);
+			$this->addPluginHelpTab('Readme',$content,['{eac}Readme Extension','open']);
 
 			$this->addPluginSidebarLink(
-				"<span class='dashicons dashicons-shortcode'></span>{eac}ReadMe",
+				"<span class='dashicons dashicons-shortcode'></span>{eac}Readme",
 				"https://eacdoojigger.earthasylum.com/eacreadme/",
-				"{eac}ReadMe Extension Plugin"
+				"{eac}Readme Extension Plugin"
 			);
 		}
 
@@ -152,23 +148,20 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 			{
 				\add_action( \is_admin() ? 'admin_enqueue_scripts' : 'wp_enqueue_scripts', function()
 				{
-					$url_prefix = plugins_url('/vendor',__FILE__);
+					$urlPrefix 	= plugins_url('/vendor',__FILE__);
 					$cssFile 	= strtolower(str_replace(' ','_',$this->get_option('readme_code_style','default')));
-			        // Register prism.css file
-			        wp_register_style('prismCSS', $url_prefix . "/prism/prism_{$cssFile}.css");
+			    	$scriptId 	= 'eacreadme-prism';
+			    	// Register prism.css file
+			        wp_register_style($scriptId, $urlPrefix . "/prism/prism_{$cssFile}.css");
 			        // Register prism.js file
-			        wp_register_script('prismJS', $url_prefix . "/prism/prism.js");
+			        wp_register_script($scriptId, $urlPrefix . "/prism/prism.js");
 			        // Enqueue the registered style and script files
-			        wp_enqueue_style('prismCSS');
-			        wp_enqueue_script('prismJS');
+			        wp_enqueue_style($scriptId);
+			        wp_enqueue_script($scriptId);
+					// remove indent of code blocks
+					wp_add_inline_style($scriptId, "pre code {padding-left: 0;}");
 				}, 99 );
 			}
-
-			// remove indent of code blocks
-			\add_action( \is_admin() ? 'admin_print_styles' : 'wp_print_styles', function()
-			{
-				echo "\n<style type='text/css'>pre code {padding-left: 0;}</style>\n";
-			}, 99 );
 		}
 
 

@@ -1,8 +1,8 @@
 === {eac}Doojigger Readme Extension for WordPress ===
 Plugin URI:         https://eacdoojigger.earthasylum.com/eacreadme/
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)
-Stable tag:         1.2.0
-Last Updated:       16-Nov-2022
+Stable tag:         1.2.2
+Last Updated:       06-Jun-2023
 Requires at least:  5.5.0
 Tested up to:       6.2
 Requires PHP:       7.2
@@ -156,7 +156,7 @@ Once installed and activated options for this extension will show in the 'Genera
 
 == Copyright ==
 
-= Copyright © 2019-2022, EarthAsylum Consulting, distributed under the terms of the GNU GPL. =
+= Copyright © 2019-2023, EarthAsylum Consulting, distributed under the terms of the GNU GPL. =
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
@@ -166,6 +166,18 @@ You should receive a copy of the GNU General Public License along with this prog
 
 
 == Changelog ==
+
+= Version 1.2.2 – June 6, 2023 =
+
++	Removed unnecessary plugin_update_notice trait.
++	Cosmetic changes to option & help titles.
+
+= Version 1.2.1 – April 22, 2023 =
+
++	Correctly load inline style using wp_add_inline_style()
++	Tested with WordPress 6.2 and {eac}Doojigger 2.2.
+
++	Updated to / Requires {eac}Doojigger 2.0.
 
 = Version 1.2.0 – November 16, 2022 =
 

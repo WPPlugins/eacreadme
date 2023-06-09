@@ -7,7 +7,7 @@ namespace EarthAsylumConsulting;
  * @category	WordPress Plugin
  * @package		{eac}Readme\{eac}Doojigger Extensions
  * @author		Kevin Burkholder <KBurkholder@EarthAsylum.com>
- * @copyright	Copyright (c) 2022 EarthAsylum Consulting <www.earthasylum.com>
+ * @copyright	Copyright (c) 2023 EarthAsylum Consulting <www.earthasylum.com>
  * @version		1.x
  * @link		https://eacDoojigger.earthasylum.com/
  * @see			https://eacDoojigger.earthasylum.com/phpdoc/
@@ -19,7 +19,7 @@ namespace EarthAsylumConsulting;
  * @wordpress-plugin
  * Plugin Name:			{eac}Readme
  * Description:			{eac}Readme loads and translates a WordPress readme.txt file providing shortcodes to access header lines, section blocks, or the entire document.
- * Version:				1.2.0
+ * Version:				1.2.2
  * Requires at least:	5.5.0
  * Tested up to:		6.2
  * Requires PHP:		7.2
