@@ -24,7 +24,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		/**
 		 * @var string extension version
 		 */
-		const VERSION	= '23.0606.1';
+		const VERSION	= '23.0830.1';
 
 
 		/**
@@ -186,10 +186,14 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 						'lang' 			=> $this->get_option('readme_code_language'),
 					], $atts, $tag );
 
-					$cacheKey = $sections.':'.serialize($a);
-					if ( $cache = wp_cache_get($cacheKey,$this->className) )
+					if ($sections)
 					{
-						return $cache;
+						$sections 	= array_map('trim', explode(',', $sections));
+						$cacheKey 	= sanitize_key(implode(',',$sections)).':'.serialize($a);
+						if ( $cache = wp_cache_get($cacheKey,$this->className) )
+						{
+							return $cache;
+						}
 					}
 
 					require_once 'class.eacReadme.parser.php';
@@ -227,7 +231,6 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 
 					if ($sections)
 					{
-						$sections 	= array_map('trim', explode(',', $sections));
 						$result 	= '';
 						foreach ($sections as $section)
 						{
@@ -249,7 +252,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 						 */
 						$result = $this->apply_filters('eacReadme',$result);
 
-						wp_cache_set($cacheKey,$result,$this->className);
+						wp_cache_set($cacheKey,$result,$this->className,DAY_IN_SECONDS);
 						return $result;
 					}
 				}

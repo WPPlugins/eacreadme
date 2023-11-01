@@ -1,10 +1,10 @@
 === {eac}Doojigger Readme Extension for WordPress ===
 Plugin URI:         https://eacdoojigger.earthasylum.com/eacreadme/
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)
-Stable tag:         1.2.2
-Last Updated:       06-Jun-2023
+Stable tag:         1.2.3
+Last Updated:       30-Aug-2023
 Requires at least:  5.5.0
-Tested up to:       6.2
+Tested up to:       6.4
 Requires PHP:       7.2
 Requires EAC:       2.0
 Contributors:       kevinburkholder
@@ -166,6 +166,10 @@ You should receive a copy of the GNU General Public License along with this prog
 
 
 == Changelog ==
+
+= Version 1.2.3 – August 30, 2023 =
+
++	Improved caching.
 
 = Version 1.2.2 – June 6, 2023 =
 
