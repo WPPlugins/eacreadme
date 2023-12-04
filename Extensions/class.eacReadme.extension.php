@@ -24,7 +24,14 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		/**
 		 * @var string extension version
 		 */
-		const VERSION	= '23.0830.1';
+		const VERSION	= '23.1204.1';
+
+		/**
+		 * cache lifetime in seconds
+		 *
+		 * @var int
+		 */
+		private $cache_lifetime 	= DAY_IN_SECONDS;
 
 
 		/**
@@ -36,6 +43,10 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		public function __construct($plugin)
 		{
 			parent::__construct($plugin, self::DEFAULT_DISABLED | self::ALLOW_ADMIN);
+
+			if (defined( 'EAC_README_CACHE_LIFETIME' ) && is_int( EAC_README_CACHE_LIFETIME )) {
+				$this->cache_lifetime = EAC_README_CACHE_LIFETIME;
+			}
 
 			if ($this->is_admin())
 			{
@@ -82,6 +93,21 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 							),
 				]
 			);
+
+			if (\wp_using_ext_object_cache() && \wp_cache_supports( 'flush_group' ))
+			{
+				$this->registerExtensionOptions( $this->className,
+					[
+						'_btnReadMeFlush' 	=> array(
+								'type'		=> 	'button',
+								'label'		=> 	'<span class="dashicons dashicons-remove"></span> Clear Cache',
+								'default'	=> 	'Erase',
+								'info'		=>	"Erase the 'Readme' object cache.",
+								'validate'	=>	function() {\wp_cache_flush_group($this->className);},
+						),
+					]
+				);
+			}
 
 			// when our submit buttons post
 			$this->add_filter( 'options_form_post_readme_code_language',	array($this, 'reload_for_style'), 10, 4 );
@@ -189,7 +215,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 					if ($sections)
 					{
 						$sections 	= array_map('trim', explode(',', $sections));
-						$cacheKey 	= sanitize_key(implode(',',$sections)).':'.serialize($a);
+						$cacheKey 	= md5(sanitize_key(implode(',',$sections)).':'.serialize($a));
 						if ( $cache = wp_cache_get($cacheKey,$this->className) )
 						{
 							return $cache;
@@ -252,7 +278,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 						 */
 						$result = $this->apply_filters('eacReadme',$result);
 
-						wp_cache_set($cacheKey,$result,$this->className,DAY_IN_SECONDS);
+						wp_cache_set($cacheKey,$result,$this->className,$this->cache_lifetime);
 						return $result;
 					}
 				}

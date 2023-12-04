@@ -1,8 +1,8 @@
 === {eac}Doojigger Readme Extension for WordPress ===
 Plugin URI:         https://eacdoojigger.earthasylum.com/eacreadme/
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)
-Stable tag:         1.2.3
-Last Updated:       30-Aug-2023
+Stable tag:         1.2.4
+Last Updated:       04-Dec-2023
 Requires at least:  5.5.0
 Tested up to:       6.4
 Requires PHP:       7.2
@@ -166,6 +166,13 @@ You should receive a copy of the GNU General Public License along with this prog
 
 
 == Changelog ==
+
+= Version 1.2.4 – December 4, 2023 =
+
++	Added button to flush group cache when using drop-in object cache.
++	Added use of 'EAC_README_CACHE_LIFETIME' constant to set cache life-time (default = 1 day).
+	+	 In wp-config.php, `define( 'EAC_README_CACHE_LIFETIME', 3600 );`
++	md5() cache key name.
 
 = Version 1.2.3 – August 30, 2023 =
 
