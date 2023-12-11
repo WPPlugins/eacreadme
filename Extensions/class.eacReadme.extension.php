@@ -24,7 +24,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		/**
 		 * @var string extension version
 		 */
-		const VERSION	= '23.1204.1';
+		const VERSION	= '23.1208.1';
 
 		/**
 		 * cache lifetime in seconds
@@ -200,89 +200,113 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		{
 			parent::addShortcodes();
 
-			\add_shortcode( 'eacReadme', function( $atts = null, $sections = null, $tag = '' )
+			\add_shortcode( 'eacReadme', [ $this, 'readme_shortcode' ] );
+		}
+
+
+		/**
+		 * readme  shortcode function
+		 *
+		 * @return	mixed
+		 */
+		public function readme_shortcode($atts = null, $sections = null, $tag = '' )
+		{
+			static $current_file = null;
+
+			$a = shortcode_atts( [
+				'file' 			=> '',		// relative to WP document root
+				'content' 		=> '',		// relative to WP_CONTENT_DIR
+				'plugin' 		=> '',		// relative to WP_PLUGIN_DIR
+				'theme' 		=> '',		// relative to get_theme_root
+				'parse' 		=> null,	// boolean option
+				'translate' 	=> null,	// translate section names
+				'lang' 			=> $this->get_option('readme_code_language'),
+			], $atts, $tag );
+
+			$parse_file = '';					// file name to be loaded/parsed
+
+			if ($a['file'])
+			{
+				$parse_file = $current_file = ABSPATH .'/'. ltrim($a['file'],'/');
+			}
+			else if ($a['content'])
+			{
+				$parse_file = $current_file = WP_CONTENT_DIR .'/'. ltrim($a['content'],'/');
+			}
+			else if ($a['plugin'])
+			{
+				$parse_file = $current_file = WP_PLUGIN_DIR .'/'. ltrim($a['plugin'],'/');
+			}
+			else if ($a['theme'])
+			{
+				$parse_file = $current_file = get_theme_root() .'/'. ltrim($a['theme'],'/');
+			}
+			else
+			{
+				$a['file'] = $current_file; 	// currently loaded file
+			}
+
+			if ($sections)
+			{
+				$cacheKey = md5(sanitize_key($sections) .':'.
+								sanitize_key($tag) .':'.
+								serialize($a)
+							);
+				if ( $cache = wp_cache_get($cacheKey,$this->className) )
 				{
-					$a = shortcode_atts( [
-						'file' 			=> '',		// relative to WP document root
-						'content' 		=> '',		// relative to WP_CONTENT_DIR
-						'plugin' 		=> '',		// relative to WP_PLUGIN_DIR
-						'theme' 		=> '',		// relative to get_theme_root
-						'parse' 		=> null,	// boolean option
-						'translate' 	=> null,	// translate section names
-						'lang' 			=> $this->get_option('readme_code_language'),
-					], $atts, $tag );
+					return $cache;
+				}
 
-					if ($sections)
-					{
-						$sections 	= array_map('trim', explode(',', $sections));
-						$cacheKey 	= md5(sanitize_key(implode(',',$sections)).':'.serialize($a));
-						if ( $cache = wp_cache_get($cacheKey,$this->className) )
-						{
-							return $cache;
-						}
+				$sections 	= array_map('trim', explode(',', $sections));
+			}
+
+			require_once 'class.eacReadme.parser.php';
+
+			if ($parse_file)
+			{
+				\eacParseReadme::loadFile($parse_file);
+			}
+
+			if (!is_null($a['parse']))
+			{
+				$a['parse'] = [\filter_var($a['parse'],FILTER_VALIDATE_BOOLEAN,FILTER_NULL_ON_FAILURE)];
+			}
+
+			if (!is_null($a['translate']))
+			{
+				\eacParseReadme::loadTranslations($a['translate']);
+			}
+
+			if ($a['lang'] && $a['lang'] != 'none') {
+				\eacParseReadme::setCodeLanguage($a['lang']);
+			}
+
+			if ($sections)
+			{
+				$result 	= '';
+				foreach ($sections as $section)
+				{
+					$section = str_replace(' ','',ucwords($section));
+					if (method_exists('\eacParseReadme', "get{$section}")) {
+						$section = "get{$section}";
 					}
-
-					require_once 'class.eacReadme.parser.php';
-
-					if ($a['file'])
-					{
-						\eacParseReadme::loadFile(ABSPATH .'/'. ltrim($a['file'],'/'));
-					}
-					else if ($a['content'])
-					{
-						\eacParseReadme::loadFile(WP_CONTENT_DIR .'/'. ltrim($a['content'],'/'));
-					}
-					else if ($a['plugin'])
-					{
-						\eacParseReadme::loadFile(WP_PLUGIN_DIR .'/'. ltrim($a['plugin'],'/'));
-					}
-					else if ($a['theme'])
-					{
-						\eacParseReadme::loadFile(get_theme_root() .'/'. ltrim($a['theme'],'/'));
-					}
-
-					if (!is_null($a['parse']))
-					{
-						$a['parse'] = [\filter_var($a['parse'],FILTER_VALIDATE_BOOLEAN,FILTER_NULL_ON_FAILURE)];
-					}
-
-					if (!is_null($a['translate']))
-					{
-						\eacParseReadme::loadTranslations($a['translate']);
-					}
-
-					if ($a['lang'] && $a['lang'] != 'none') {
-						\eacParseReadme::setCodeLanguage($a['lang']);
-					}
-
-					if ($sections)
-					{
-						$result 	= '';
-						foreach ($sections as $section)
-						{
-							$section = str_replace(' ','',ucwords($section));
-							if (method_exists('\eacParseReadme', "get{$section}")) {
-								$section = "get{$section}";
-							}
-							if (is_bool($a['parse'])) {
-								$result .=  \eacParseReadme::{$section}($a['parse']) ?: "<em>{$section} not found</em>";
-							} else {
-								$result .=  \eacParseReadme::{$section}() ?: "<em>{$section} not found</em>";
-							}
-						}
-
-						/**
-						 * filter {classname}_eacReadme
-						 * @param	string	$result parsed readme content
-						 * @return	string	updated readme content
-						 */
-						$result = $this->apply_filters('eacReadme',$result);
-
-						wp_cache_set($cacheKey,$result,$this->className,$this->cache_lifetime);
-						return $result;
+					if (is_bool($a['parse'])) {
+						$result .=  \eacParseReadme::{$section}($a['parse']) ?: "<em>{$section} not found</em>";
+					} else {
+						$result .=  \eacParseReadme::{$section}() ?: "<em>{$section} not found</em>";
 					}
 				}
-			);
+
+				/**
+				 * filter {classname}_eacReadme
+				 * @param	string	$result parsed readme content
+				 * @return	string	updated readme content
+				 */
+				$result = $this->apply_filters('eacReadme',$result);
+
+				wp_cache_set($cacheKey,$result,$this->className,$this->cache_lifetime);
+				return $result;
+			}
 		}
 
 
