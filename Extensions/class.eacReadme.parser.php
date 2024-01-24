@@ -278,7 +278,7 @@ if (! class_exists('eacParseReadme',false))
 		{
 			$pattern = '/'.preg_quote($start_marker,'/').'(.*)'.preg_quote($end_marker,'/').'/isU';
 
-			if (!preg_match($pattern, $content ?: self::$content, $matches))
+			if (!preg_match($pattern, (string)($content ?: self::$content), $matches))
 			{
 				return '';
 			}
