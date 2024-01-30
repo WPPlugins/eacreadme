@@ -1,8 +1,8 @@
 === {eac}Doojigger Readme Extension for WordPress ===
 Plugin URI:         https://eacdoojigger.earthasylum.com/eacreadme/
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)
-Stable tag:         1.2.6
-Last Updated:       24-Jan-2024
+Stable tag:         1.3.0
+Last Updated:       30-Jan-2024
 Requires at least:  5.5.0
 Tested up to:       6.4
 Requires PHP:       7.2
@@ -10,8 +10,9 @@ Requires EAC:       2.0
 Contributors:       kevinburkholder
 License:            GPLv3 or later
 License URI:        https://www.gnu.org/licenses/gpl.html
-Tags:               readme, parser, markdown, parsedown, {eac}Doojigger, post from readme, code highlighting, readme.txt, shortcode
+Tags:               readme, markdown, parsedown, {eac}Doojigger, code-highlighting, github, svn
 WordPress URI:		https://wordpress.org/plugins/eacreadme
+GitHub URI:			https://github.com/KBurkholder/eacReadme
 
 {eac}Readme loads and translates a WordPress markdown 'readme.txt' file providing shortcodes to access header lines and section blocks.
 
@@ -27,6 +28,8 @@ The first used shortcode must indicate the file to load...
     [eacReadme content='/contentfolder/readme.txt'] # content file is relative to the WordPress content folder (wp-content/)
     [eacReadme plugin='/pluginfolder/readme.txt']   # plugin file is relative to the WordPress plugins folder (wp-content/plugins/)
     [eacReadme theme='/themefolder/readme.txt']     # theme file is relative to the WordPress themes folder (wp-content/themes/)
+    [eacReadme wpsvn='/slugname/trunk/readme.txt']  # load file from WordPress SVN repository
+    [eacReadme github='/username/repository/main/readme.txt']        # load file from github repository
 
 After which, headers and sections may be pulled from that file...
 
@@ -77,6 +80,22 @@ Get a file as a code block...
 	[eacReadme theme='/my-child-theme/style.css' lang='css']Code File[/eacReadme]
 
 = Other Options =
+
+Change the default cache time-to-live by adding to wp-config.php:
+
+	define('EAC_README_CACHE_LIFETIME',$seconds);	# default: 1-day (DAY_IN_SECONDS).
+
+Override the default cache time-to-live
+
+    [eacReadme ttl=$seconds ...]					# minimum: 1-minute (MINUTE_IN_SECONDS).
+
+Set the default GitHub access token (for private repositories):
+
+	define('GITHUB_ACCESS_TOKEN',$token);
+
+Set/override the GitHub access token
+
+    [eacReadme token=$token ...]
 
 Override option to parse markdown when retrieving a segment
 
@@ -156,7 +175,7 @@ Once installed and activated options for this extension will show in the 'Genera
 
 == Copyright ==
 
-= Copyright © 2019-2023, EarthAsylum Consulting, distributed under the terms of the GNU GPL. =
+= Copyright © 2019-2024, EarthAsylum Consulting, distributed under the terms of the GNU GPL. =
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
@@ -167,9 +186,18 @@ You should receive a copy of the GNU General Public License along with this prog
 
 == Changelog ==
 
+= Version 1.3.0 – January 30, 2024 =
+
++	Added 'ttl' option to shortcode to set cache time-to-live (min 1 minute).
++	Added WP SVN support:
+	+ 	[eacReadme wpsvn='/slugname/trunk/readme.txt']document[/eacReadme]
++	Added GitHub support:
+	+ 	[eacReadme github='/username/repository/main/readme.txt']document[/eacReadme]
+	+	[eacReadme github='...',token='...']
+
 = Version 1.2.6 – January 24, 2024 =
 
-+	Fixed "preg_match(): Passing null" notice
++	Fixed "preg_match(): Passing null" notice.
 
 = Version 1.2.5 – December 8, 2023 =
 
@@ -196,8 +224,6 @@ You should receive a copy of the GNU General Public License along with this prog
 
 +	Correctly load inline style using wp_add_inline_style()
 +	Tested with WordPress 6.2 and {eac}Doojigger 2.2.
-
-+	Updated to / Requires {eac}Doojigger 2.0.
 
 = Version 1.2.0 – November 16, 2022 =
 
