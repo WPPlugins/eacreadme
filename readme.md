@@ -7,13 +7,14 @@
 
 Plugin URI:         https://eacdoojigger.earthasylum.com/eacreadme/  
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)  
-Stable tag:         1.4.4  
-Last Updated:       19-Apr-2025  
+Stable tag:         1.4.5  
+Last Updated:       29-Apr-2025  
 Requires at least:  5.8  
 Tested up to:       6.8  
 Requires PHP:       7.4  
 Requires EAC:       3.0  
 Contributors:       [kevinburkholder](https://profiles.wordpress.org/kevinburkholder)  
+Donate link:        https://github.com/sponsors/EarthAsylum  
 License:            GPLv3 or later  
 License URI:        https://www.gnu.org/licenses/gpl.html  
 Tags:               readme, markdown, parsedown, {eac}Doojigger, code-highlighting, github, svn  
