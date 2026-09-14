@@ -8,8 +8,9 @@ namespace EarthAsylumConsulting;
  * @package		{eac}Readme\{eac}Doojigger Extensions
  * @author		Kevin Burkholder <KBurkholder@EarthAsylum.com>
  * @copyright	Copyright (c) 2026 EarthAsylum Consulting <www.earthasylum.com>
- * @link		https://eacDoojigger.earthasylum.com/
- * @see			https://eacDoojigger.earthasylum.com/phpdoc/
+ * @link		https://eacdoojigger.earthasylum.com/eacreadme/
+ * @link 		https://wordpress.org/plugins/eacreadme
+ * @link 		https://github.com/EarthAsylum/eacReadme
  * @uses		Parsedown 1.8.0, Copyright (c) Emanuil Rusev, erusev.com
  * @see			http://parsedown.org/
  * @uses		Prism 1.30, Copyright (c) Lea Verou
@@ -18,9 +19,9 @@ namespace EarthAsylumConsulting;
  * @wordpress-plugin
  * Plugin Name:			{eac}Readme
  * Description:			{eac}Readme loads and translates a WordPress readme.txt file providing shortcodes to access header lines, section blocks, or the entire document.
- * Version:				1.5.3
+ * Version:				1.5.4
  * Requires at least:	5.8
- * Tested up to:		7.0
+ * Tested up to:		7.1
  * Requires PHP:		8.1
  * Plugin URI:			https://eacdoojigger.earthasylum.com/eacreadme/
  * Author:				EarthAsylum Consulting
@@ -28,6 +29,19 @@ namespace EarthAsylumConsulting;
  * License:				GPLv3 or later
  * License URI:			https://www.gnu.org/licenses/gpl.html
  */
+
+if (!defined('EACDOOJIGGER_VERSION'))
+{
+	\add_action( 'admin_notices', function()
+		{
+			echo '<div class="notice notice-error is-dismissible">'.
+				 '<em>{eac}Readme</em> requires installation & activation of '.
+				 '<a href="https://eacdoojigger.earthasylum.com/eacdoojigger" target="_blank">'.
+				 '{eac}Doojigger</a>.</div>';
+		}
+	);
+	return;
+}
 
 class eacReadme
 {
@@ -46,26 +60,29 @@ class eacReadme
 		 */
 		add_filter( 'eacDoojigger_load_extensions', function($extensionDirectories)
 			{
-				/*
-    			 * Enable update notice (self hosted or wp hosted)
-    			 */
-				eacDoojigger::loadPluginUpdater(__FILE__,'wp');
+				if (is_admin())
+				{
+					/*
+					 * Enable update notice (self hosted or wp hosted)
+					 */
+					eacDoojigger::loadPluginUpdater(__FILE__,'wp');
 
-				/*
-    			 * Add links on plugins page
-    			 */
-				add_filter( (is_network_admin() ? 'network_admin_' : '').'plugin_action_links_' . plugin_basename( __FILE__ ),
-					function($pluginLinks, $pluginFile, $pluginData) {
-						return array_merge(
-							[
-								'settings'		=> eacDoojigger::getSettingsLink($pluginData,'general'),
-								'documentation'	=> eacDoojigger::getDocumentationLink($pluginData),
-								'support'		=> eacDoojigger::getSupportLink($pluginData),
-							],
-							$pluginLinks
-						);
-					},20,3
-				);
+					/*
+					 * Add links on plugins page
+					 */
+					add_filter( (is_network_admin() ? 'network_admin_' : '').'plugin_action_links_' . plugin_basename( __FILE__ ),
+						function($pluginLinks, $pluginFile, $pluginData) {
+							return array_merge(
+								[
+									'settings'		=> eacDoojigger::getSettingsLink($pluginData,'general'),
+									'documentation'	=> eacDoojigger::getDocumentationLink($pluginData),
+									'support'		=> eacDoojigger::getSupportLink($pluginData),
+								],
+								$pluginLinks
+							);
+						},20,3
+					);
+				}
 
 				/*
     			 * Add our extension to load

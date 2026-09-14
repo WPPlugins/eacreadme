@@ -1,13 +1,13 @@
 === {eac}Doojigger Readme Extension for WordPress ===
 Plugin URI:         https://eacdoojigger.earthasylum.com/eacreadme/
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)
-Stable tag:         1.5.3
-Last Updated:       07-Aug-2026
+Stable tag:         1.5.4
+Last Updated:       08-Sep-2026
 Requires at least:  5.8
-Tested up to:       7.0
+Tested up to:       7.1
 Requires PHP:       8.1
 Requires EAC:       3.0
-Contributors:       kevinburkholder
+Contributors:       KevinBurkholder
 Donate link:        https://github.com/sponsors/EarthAsylum
 License:            GPLv3 or later
 License URI:        https://www.gnu.org/licenses/gpl.html
@@ -173,12 +173,14 @@ Files can be embedded from your site, from the WordPress repository or from Gith
 
 {eac}Readme expects a well-formed readme.txt file that follows the [WordPress readme file standard](https://developer.wordpress.org/plugins/wordpress-org/how-your-readme-txt-works)...
 
+```
     === title ===
     header: value
     header: value
     short Description
     == section ==
     = sub-section =
+```
 
 ...but supports some extensions to that standard:
 
@@ -246,6 +248,7 @@ Additional html tags and classes are added, including wrapping blocks within a `
 
 3rd-party actors may load and use the parser class included in {eac}Readme...
 
+```
         do_action('eacReadme_load_parser');     // loads \eacParseReadme static class
         if (class_exists('\eacParseReadme'))
         {
@@ -256,7 +259,7 @@ Additional html tags and classes are added, including wrapping blocks within a `
             $donations      = \eacParseReadme::getHeader('donate_link');
             $description    = \eacParseReadme::getSection('description');
         }
-
+```
 
 == Installation ==
 
@@ -317,9 +320,19 @@ You should receive a copy of the GNU General Public License along with this prog
 
 == Changelog ==
 
-= Version 1.5.3 – August 7, 2026 =
+= Version 1.5.4 – September 8, 2026 =
 
-+   Remove version from parsdown folder name.
++   Compatible with WordPress 7.1.
++	Admin notification on missing required plugin.
++	Aesthetic/Nonstructural changes...
+	+	WP plugins page links.
+	+	Plugin DocBlocks, readme headers, etc.
++	Fixed getAuthor() to use either 'Author' or 'Author Name' with/without 'Author URI'.
+
+= Version 1.5.3 – August 8, 2026 =
+
++	Fixed readme.txt formatting.
++	Remove version from parsdown folder name.
 +	Requires PHP 8.1.
 
 = Version 1.5.2 – May 26, 2026 =
