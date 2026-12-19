@@ -1,17 +1,17 @@
-=== {eac}Doojigger Readme Extension for WordPress ===
+=== {eac}Doojigger Readme Extension ===
 Plugin URI:         https://eacdoojigger.earthasylum.com/eacreadme/
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)
-Stable tag:         1.5.5
-Last Updated:       26-Oct-2026
-Requires at least:  5.8
-Tested up to:       7.1
+Stable tag:         1.5.6
+Last Updated:       19-Dec-2026
+Requires at least:  5.9
+Tested up to:       7.2
 Requires PHP:       8.2
 Requires EAC:       3.0
 Contributors:       KevinBurkholder
 Donate link:        https://github.com/sponsors/EarthAsylum
 License:            GPLv3 or later
 License URI:        https://www.gnu.org/licenses/gpl.html
-Tags:               readme, markdown, parsedown, {eac}Doojigger, code-highlighting, github, svn
+Tags:               readme, markdown, parsedown, code-highlighting, {eac}Doojigger
 WordPress URI:      https://wordpress.org/plugins/eacreadme
 GitHub URI:         https://github.com/EarthAsylum/eacReadme
 
@@ -105,6 +105,10 @@ Override option to parse markdown when retrieving a segment
 Set class='language-*' on code blocks
 
     [eacReadme lang='php|js|css|html' ...]
+
+Enable *Parsedown* safe-mode (tell Parsedown that it is processing untrusted user-input)
+
+    [eacReadme safemode=true ...]
 
 = Translating Header/Section Names =
 
@@ -319,6 +323,14 @@ You should receive a copy of the GNU General Public License along with this prog
 
 
 == Changelog ==
+
+= Version 1.5.6 – December 19, 2026 =
+
++	Compatible with WordPress 7.2.
++	Updated WordPress Requires at least to 5.9.
++	Addressed concerns generated from WordPress Plugin Checker.
++	Supports Parsedown `setSafeMode()`.
++	Fixed 'parse' boolean option in shortcode.
 
 = Version 1.5.5 – October 26, 2026 =
 

@@ -1,4 +1,4 @@
-## {eac}Doojigger Readme Extension for WordPress
+## {eac}Doojigger Readme Extension
 [![EarthAsylum Consulting](https://img.shields.io/badge/EarthAsylum-Consulting-0?&labelColor=6e9882&color=707070)](https://earthasylum.com/)
 [![WordPress](https://img.shields.io/badge/WordPress-Plugins-grey?logo=wordpress&labelColor=blue)](https://wordpress.org/plugins/search/EarthAsylum/)
 [![eacDoojigger](https://img.shields.io/badge/Requires-%7Beac%7DDoojigger-da821d)](https://eacDoojigger.earthasylum.com/)
@@ -8,17 +8,17 @@
 
 Plugin URI:         https://eacdoojigger.earthasylum.com/eacreadme/  
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)  
-Stable tag:         1.5.5  
-Last Updated:       26-Oct-2026  
-Requires at least:  5.8  
-Tested up to:       7.1  
+Stable tag:         1.5.6  
+Last Updated:       19-Dec-2026  
+Requires at least:  5.9  
+Tested up to:       7.2  
 Requires PHP:       8.2  
 Requires EAC:       3.0  
 Contributors:       [KevinBurkholder](https://profiles.wordpress.org/KevinBurkholder)  
 Donate link:        https://github.com/sponsors/EarthAsylum  
 License:            GPLv3 or later  
 License URI:        https://www.gnu.org/licenses/gpl.html  
-Tags:               readme, markdown, parsedown, {eac}Doojigger, code-highlighting, github, svn  
+Tags:               readme, markdown, parsedown, code-highlighting, {eac}Doojigger  
 WordPress URI:      https://wordpress.org/plugins/eacreadme  
 GitHub URI:         https://github.com/EarthAsylum/eacReadme  
 
@@ -114,6 +114,10 @@ Override option to parse markdown when retrieving a segment
 Set class='language-*' on code blocks
 
     [eacReadme lang='php|js|css|html' ...]
+
+Enable *Parsedown* safe-mode (tell Parsedown that it is processing untrusted user-input)
+
+    [eacReadme safemode=true ...]
 
 #### Translating Header/Section Names
 

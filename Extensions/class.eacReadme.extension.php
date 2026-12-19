@@ -1,6 +1,8 @@
 <?php
 namespace EarthAsylumConsulting\Extensions;
 
+defined( 'ABSPATH' ) or exit;
+
 if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 {
 	/**
@@ -23,7 +25,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		/**
 		 * @var string extension version
 		 */
-		const VERSION	= '26.0526.1';
+		const VERSION	= '26.1219.1';
 
 		/**
 		 * cache lifetime in seconds
@@ -176,14 +178,13 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 				{
 					$urlPrefix 	= plugins_url('/vendor',__FILE__);
 					$cssFile 	= strtolower(str_replace(' ','_',$this->get_option('readme_code_style','default')));
-			    	$scriptId 	= 'eacreadme-prism';
-			    	// Register prism.css file
-			        wp_register_style($scriptId, $urlPrefix . "/prism/prism_{$cssFile}.css");
-			        // Register prism.js file
-			        wp_register_script($scriptId, $urlPrefix . "/prism/prism.js");
-			        // Enqueue the registered style and script files
-			        wp_enqueue_style($scriptId);
-			        wp_enqueue_script($scriptId);
+					$scriptId 	= 'eacreadme-prism';
+					// Register prism.css file
+					wp_register_style($scriptId, $urlPrefix . "/prism/prism_{$cssFile}.css", [], self::VERSION);
+					wp_enqueue_style($scriptId);
+					// Register prism.js file
+					wp_register_script($scriptId, $urlPrefix . "/prism/prism.js", [], self::VERSION, true);
+					wp_enqueue_script($scriptId);
 					// remove indent of code blocks
 					wp_add_inline_style($scriptId, "pre code {padding-left: 0;} img {max-width:100%;}");
 				}, 99 );
@@ -280,7 +281,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		public function readme_embed( $url, $key)
 		{
 		//	\remove_shortcode('eacReadme');
-			$fragment = parse_url($url,PHP_URL_FRAGMENT) ?: 'document';
+			$fragment = wp_parse_url($url,PHP_URL_FRAGMENT) ?: 'document';
 			return $this->readme_shortcode([$key=>str_replace("#{$fragment}",'',$url)],$fragment);
 		}
 
@@ -292,6 +293,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 		 */
 		public function readme_shortcode($atts = null, $sections = null, $tag = '' )
 		{
+			// phpcs:disable PluginCheck.CodeAnalysis.Offloading.OffloadedContent
 			static $current_file = null;
 
 			$a = shortcode_atts( [
@@ -304,6 +306,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 				'token' 		=> null,	// access token (github)
 				'parse' 		=> null,	// boolean option
 				'translate' 	=> null,	// translate section names
+				'safemode'		=> null,	// parsedown setSafeMode()
 				'lang' 			=> $this->get_option('readme_code_language'),
 				'ttl'			=> $this->cache_lifetime,
 			], $atts, $tag );
@@ -341,7 +344,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 					'http'	=> array(
 						'method'	=> 	"GET",
 						'header'	=> 	"Accept: text/plain\r\n".
-										"user-agent: ".filter_input(INPUT_SERVER,'HTTP_USER_AGENT',FILTER_DEFAULT),
+										"user-agent: ".$this->varServer('HTTP_USER_AGENT'),
 					)
 				));
 			}
@@ -394,12 +397,18 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 
 			if (!is_null($a['parse']))
 			{
-				$a['parse'] = [\filter_var($a['parse'],FILTER_VALIDATE_BOOLEAN,FILTER_NULL_ON_FAILURE)];
+				$a['parse'] = $this->isTrue($a['parse']);
 			}
 
 			if (!is_null($a['translate']))
 			{
 				\eacParseReadme::loadTranslations($a['translate']);
+			}
+
+			if (!is_null($a['safemode']))
+			{
+				$a['safemode'] = $this->isTrue($a['safemode']);
+				\eacParseReadme::setSafeMode($a['safemode']);
 			}
 
 			if ($a['lang'] && $a['lang'] != 'none') {
@@ -416,7 +425,7 @@ if (! class_exists(__NAMESPACE__.'\readme_extension', false) )
 						$section = "get{$section}";
 					}
 					if (is_bool($a['parse'])) {
-						$result .=  \eacParseReadme::{$section}($a['parse']) ?: "<em>{$section} not found</em>";
+						$result .=  \eacParseReadme::{$section}( [$a['parse']] ) ?: "<em>{$section} not found</em>";
 					} else {
 						$result .=  \eacParseReadme::{$section}() ?: "<em>{$section} not found</em>";
 					}

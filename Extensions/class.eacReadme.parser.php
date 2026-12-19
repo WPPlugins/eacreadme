@@ -7,7 +7,7 @@
  * @category	WordPress Plugin
  * @author		Kevin Burkholder <KBurkholder@EarthAsylum.com>
  * @copyright	Copyright (c) 2026 EarthAsylum Consulting <www.earthasylum.com>
- * @version		26.1026.1
+ * @version		26.1219.1
  * @see 		https://developer.wordpress.org/plugins/wordpress-org/how-your-readme-txt-works/
  * @uses		Parsedown 1.8.0, Copyright (c) Emanuil Rusev, erusev.com
  * @see 		http://parsedown.org/
@@ -179,7 +179,6 @@ if (! class_exists('eacParseReadme',false))
 		 * Set default language for <code class='language-*'> when using code highlighters
 		 *
 		 * @param string 	$language - php, css, html, js, etc.
-		 * @return bool
 		 */
 		public static function setCodeLanguage(string $language): void
 		{
@@ -242,6 +241,17 @@ if (! class_exists('eacParseReadme',false))
 			self::$headers 	= null;
 			self::$parser 	= new \Parsedown();
 			return true;
+		}
+
+
+		/**
+		 * Set parsedown safe mode
+		 *
+		 * @param bool
+		 */
+		public static function setSafeMode(bool $mode): void
+		{
+			self::$parser->setSafeMode($mode);
 		}
 
 
@@ -822,7 +832,7 @@ if (! class_exists('eacParseReadme',false))
 					'method'	=> 	"GET",
 					'header'	=> 	"Accept: application/vnd.github+json, application/json\r\n".
 									"X-GitHub-Api-Version: 2022-11-28\r\n".
-									"User-Agent: ".$_SERVER['HTTP_USER_AGENT']."\r\n",
+									"User-Agent: ".$this->varServer(['HTTP_USER_AGENT'])."\r\n",
 				)
 			));
 			if ( ($content = @file_get_contents('https://api.github.com/users/'.$profile,false,$context))
